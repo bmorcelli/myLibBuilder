@@ -13,6 +13,7 @@ from run import (
     build_target,
     physical_target_for,
     postprocess_variant_artifacts,
+    apply_builder_idf_patches,
     update_component_versions,
 )
 
@@ -62,6 +63,33 @@ espressif__cbor: 0.6.1~4
             update_component_versions(repo_dir, {"espressif__cjson": "1.7.19~2"})
 
             self.assertIn('version: "1.7.19~2"', component_manifest.read_text(encoding="utf-8"))
+
+    def test_apply_builder_idf_patches_marks_prepared_checkout(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            idf_dir = root / "idf"
+            patch_dir = root / "builder" / "patches" / "idf"
+            idf_dir.mkdir()
+            patch_dir.mkdir(parents=True)
+            patch_path = patch_dir / "fix.diff"
+            patch_path.write_text(
+                "diff --git a/source.c b/source.c\n"
+                "--- a/source.c\n"
+                "+++ b/source.c\n"
+                "@@ -1 +1 @@\n"
+                "-old\n"
+                "+new\n",
+                encoding="utf-8",
+            )
+            (idf_dir / "source.c").write_text("old\n", encoding="utf-8")
+
+            apply_builder_idf_patches(idf_dir, patch_dir.parents[1])
+
+            self.assertEqual((idf_dir / "source.c").read_text(encoding="utf-8"), "new\n")
+            self.assertEqual(
+                (idf_dir / ".mylibbuilder-idf-patches-applied").read_text(encoding="utf-8"),
+                "fix.diff\n",
+            )
 
     def test_checkout_submodule_version_raises_for_missing_commit(self):
         with tempfile.TemporaryDirectory() as tmpdir:

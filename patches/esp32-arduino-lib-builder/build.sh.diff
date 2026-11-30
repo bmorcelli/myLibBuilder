@@ -1,0 +1,17 @@
+diff --git a/build.sh b/build.sh
+--- a/build.sh
++++ b/build.sh
+@@ -383,6 +383,10 @@
+ # Fail loudly on conflict: silently continuing would build (and validate)
+ # a mix of patched and pristine sources.
+-if ! git -C "$IDF_PATH" apply --3way -q "$AR_PATCHES"/idf/*.diff; then
+-    echo "ERROR: IDF patches do not apply cleanly (check for conflict markers in $IDF_PATH); resolve them before building."
+-    exit 1
++if [ -f "$IDF_PATH/.mylibbuilder-idf-patches-applied" ]; then
++    echo "* ESP-IDF patches already applied during source preparation"
++else
++    if ! git -C "$IDF_PATH" apply --3way -q "$AR_PATCHES"/idf/*.diff; then
++        echo "ERROR: IDF patches do not apply cleanly (check for conflict markers in $IDF_PATH); resolve them before building."
++        exit 1
++    fi
+ fi

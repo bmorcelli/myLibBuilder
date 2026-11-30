@@ -292,6 +292,18 @@ def apply_repo_patches(repo_dir: Path, patch_dir: Path) -> None:
             target_path.write_bytes(_normalize_newlines(patch_path.read_bytes()))
 
 
+def apply_builder_idf_patches(idf_dir: Path, builder_dir: Path) -> None:
+    patch_dir = builder_dir / "patches" / "idf"
+    patch_paths = sorted(patch_dir.glob("*.diff"))
+    if not patch_paths:
+        return
+    for patch_path in patch_paths:
+        subprocess.run(["git", "-C", str(idf_dir), "apply", str(patch_path)], check=True)
+    marker = idf_dir / ".mylibbuilder-idf-patches-applied"
+    marker.write_text("\n".join(path.name for path in patch_paths) + "\n", encoding="utf-8")
+    print(f"Applied {len(patch_paths)} builder ESP-IDF patches", flush=True)
+
+
 def ensure_system_dependencies() -> None:
     if shutil.which("apt-get") is None:
         return
@@ -486,6 +498,8 @@ def prepare_sources(versions: Dict[str, Dict[str, object]]) -> None:
     for repo_name, patch_dir_name in [("esp-idf", "esp-idf"), ("arduino-esp32", "arduino-esp32"), ("esp32-arduino-lib-builder", "esp32-arduino-lib-builder")]:
         patch_dir = PATCHES_ROOT / patch_dir_name
         apply_repo_patches(SUBMODULES[repo_name], patch_dir)
+
+    apply_builder_idf_patches(SUBMODULES["esp-idf"], SUBMODULES["esp32-arduino-lib-builder"])
 
     for repo_path in SUBMODULES.values():
         materialize_git_submodules(repo_path)
