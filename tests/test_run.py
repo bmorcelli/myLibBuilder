@@ -6,7 +6,15 @@ from pathlib import Path
 from unittest import mock
 
 import run
-from run import parse_versions, apply_repo_patches, checkout_submodule_version, build_target, physical_target_for, postprocess_variant_artifacts
+from run import (
+    parse_versions,
+    apply_repo_patches,
+    checkout_submodule_version,
+    build_target,
+    physical_target_for,
+    postprocess_variant_artifacts,
+    update_component_versions,
+)
 
 
 class RunScriptTests(unittest.TestCase):
@@ -37,6 +45,23 @@ espressif__cbor: 0.6.1~4
 
             self.assertEqual(target_file.read_text(encoding="utf-8"), "hello\nworld\n")
             self.assertEqual((repo_dir / "config.txt").read_text(encoding="utf-8"), "config\n")
+
+    def test_update_component_versions_pins_cjson_to_published_version(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            repo_dir = Path(tmpdir)
+            component_manifest = repo_dir / "idf_component.yml"
+            component_manifest.write_text(
+                "dependencies:\n"
+                "  espressif/cjson:\n"
+                '    version: "3.7.19~2"\n'
+                "    rules:\n"
+                "      - if: idf_version >= 6.0\n",
+                encoding="utf-8",
+            )
+
+            update_component_versions(repo_dir, {"espressif__cjson": "1.7.19~2"})
+
+            self.assertIn('version: "1.7.19~2"', component_manifest.read_text(encoding="utf-8"))
 
     def test_checkout_submodule_version_raises_for_missing_commit(self):
         with tempfile.TemporaryDirectory() as tmpdir:
