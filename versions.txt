@@ -1,5 +1,5 @@
 lib-builder: 1088015
-esp-idf: 051e4c4eb20
+esp-idf: v6.1.1 051e4c4eb20
 arduino: 8f2cdd5bd
 tinyusb: master db48be663
 chmorgan__esp-libhelix-mp3: 1.0.3
