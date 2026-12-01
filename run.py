@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_VERSIONS_FILE = ROOT / "versions.txt"
 PATCHES_ROOT = ROOT / "patches"
 TMP_ROOT = Path(os.environ.get("MYLIBBUILDER_ROOT", ROOT / "build"))
-TARGETS = ["esp32", "esp32s2", "esp32s3", "esp32s3_2", "esp32c2", "esp32c3", "esp32c6", "esp32h2", "esp32p4", "esp32p4_es", "esp32c5", "esp32c61"]
+TARGETS = ["esp32", "esp32s2", "esp32s3", "esp32s3_2", "esp32s31", "esp32c2", "esp32c3", "esp32c6", "esp32h2", "esp32p4", "esp32p4_es", "esp32c5", "esp32c61"]
 TARGET_ALIASES = {
     "esp32s3_2": "esp32s3",
 }

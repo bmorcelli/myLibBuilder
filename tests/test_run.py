@@ -178,6 +178,10 @@ espressif__cbor: 0.6.1~4
         self.assertEqual(physical_target_for("esp32s3_2"), "esp32s3")
         self.assertEqual(physical_target_for("esp32"), "esp32")
 
+    def test_esp32s31_is_an_available_physical_target(self):
+        self.assertIn("esp32s31", run.TARGETS)
+        self.assertEqual(physical_target_for("esp32s31"), "esp32s31")
+
     def test_postprocess_variant_artifacts_renames_archive_and_internal_target_dir(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root_dir = Path(tmpdir)
