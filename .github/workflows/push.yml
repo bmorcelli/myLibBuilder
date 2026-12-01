@@ -135,7 +135,7 @@ jobs:
 
   build-libs:
     name: Build Libs for ${{ matrix.target }}
-    needs: [prepare-matrix, prepare-sources]
+    needs: [prepare-matrix] # , prepare-sources]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
