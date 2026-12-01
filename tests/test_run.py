@@ -237,6 +237,37 @@ espressif__cbor: 0.6.1~4
                 config = (config_dir / f"defconfig.{target}.append").read_text(encoding="utf-8")
                 self.assertTrue(required_config.issubset(config.splitlines()))
 
+    def test_matter_and_openthread_are_excluded_from_build_graph(self):
+        builder_manifest_patch = (
+            run.ROOT
+            / "patches"
+            / "esp32-arduino-lib-builder"
+            / "main"
+            / "idf_component.yml.diff"
+        ).read_text(encoding="utf-8")
+        arduino_cmake_patch = (
+            run.ROOT / "patches" / "arduino-esp32" / "CMakeLists.txt.diff"
+        ).read_text(encoding="utf-8")
+        builds_patch = (
+            run.ROOT
+            / "patches"
+            / "esp32-arduino-lib-builder"
+            / "configs"
+            / "builds.json.diff"
+        ).read_text(encoding="utf-8")
+        builder_cmake_patch = (
+            run.ROOT
+            / "patches"
+            / "esp32-arduino-lib-builder"
+            / "CMakeLists.txt.diff"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("-  espressif/esp_matter:", builder_manifest_patch)
+        self.assertIn("+set(EXCLUDE_COMPONENTS openthread espressif__esp_matter)", builder_cmake_patch)
+        self.assertIn('if(libname STREQUAL "Matter" OR libname STREQUAL "OpenThread")', arduino_cmake_patch)
+        self.assertIn("list(APPEND requires openthread)", arduino_cmake_patch)
+        self.assertIn("-\t\t\t\"matter_harvest\": {", builds_patch)
+
     def test_postprocess_variant_artifacts_renames_archive_and_internal_target_dir(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root_dir = Path(tmpdir)

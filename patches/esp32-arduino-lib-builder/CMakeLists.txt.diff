@@ -1,0 +1,24 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3e2ed4d..3ed2d8b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,6 +2,8 @@
+ # CMakeLists in this exact order for cmake to work correctly
+ cmake_minimum_required(VERSION 3.5)
+ 
++set(EXCLUDE_COMPONENTS openthread espressif__esp_matter)
++
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+ project(arduino-lib-builder)
+ 
+@@ -36,10 +38,6 @@ add_custom_target(mem-variant DEPENDS "mem_variant")
+ 
+ idf_build_set_property(COMPILE_DEFINITIONS "-DESP32_ARDUINO_LIB_BUILDER" APPEND)
+ 
+-##################
+-### ESP Matter ###
+-##################
+-idf_build_set_property(CXX_COMPILE_OPTIONS "-std=gnu++2a;-DCHIP_HAVE_CONFIG_H" APPEND)
+ # For RISCV chips, project_include.cmake sets -Wno-format, but does not clear
+ # flags that depend on -Wformat.
+ idf_build_set_property(COMPILE_OPTIONS "-Wno-format-nonliteral;-Wno-format-security" APPEND)

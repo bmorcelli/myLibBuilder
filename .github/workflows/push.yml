@@ -53,10 +53,6 @@ on:
         type: boolean
         required: false
         default: false
-      esp32c61:
-        type: boolean
-        required: false
-        default: false
       esp32h2:
         type: boolean
         required: false
@@ -82,7 +78,7 @@ jobs:
         env:
           BUILD_MODE: ${{ inputs.build_mode }}
           #AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32c2,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5,esp32c61
-          AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32s3_2,esp32s31,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5,esp32c61
+          AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32s3_2,esp32s31,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5
           TARGET_ESP32: ${{ inputs.esp32 }}
           TARGET_ESP32S2: ${{ inputs.esp32s2 }}
           TARGET_ESP32S3: ${{ inputs.esp32s3 }}
@@ -95,7 +91,6 @@ jobs:
           TARGET_ESP32P4: ${{ inputs.esp32p4 }}
           TARGET_ESP32P4_ES: ${{ inputs.esp32p4_es }}
           TARGET_ESP32C5: ${{ inputs.esp32c5 }}
-          TARGET_ESP32C61: ${{ inputs.esp32c61 }}
         run: |
           python3 - <<'PY'
           import json
@@ -116,7 +111,6 @@ jobs:
               "esp32p4": os.environ["TARGET_ESP32P4"],
               "esp32p4_es": os.environ["TARGET_ESP32P4_ES"],
               "esp32c5": os.environ["TARGET_ESP32C5"],
-              "esp32c61": os.environ["TARGET_ESP32C61"],
               "esp32s31": os.environ["TARGET_ESP32S31"],
           }
 
