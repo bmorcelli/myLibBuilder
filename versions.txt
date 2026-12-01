@@ -1,6 +1,6 @@
-lib-builder: 1088015
+lib-builder: master f522ec2
 esp-idf: v6.1.1 051e4c4eb20
-arduino: 8f2cdd5bd
+arduino: master db8baeb4
 tinyusb: master db48be663
 chmorgan__esp-libhelix-mp3: 1.0.3
 espressif__cbor: 0.6.1~4

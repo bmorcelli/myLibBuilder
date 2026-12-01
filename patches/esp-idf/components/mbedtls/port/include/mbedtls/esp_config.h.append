@@ -1,0 +1,28 @@
+
+/*
+ * Launcher flash trim (appended by myLibBuilder). esp_config.h is also
+ * TF_PSA_CRYPTO_USER_CONFIG_FILE, included after tf-psa-crypto's default
+ * crypto_config.h, which enables these PSA_WANT_* unconditionally (no Kconfig
+ * maps them). The PSA core dispatcher links every enabled algorithm, so drop
+ * the ones Launcher (HTTPS client + Wi-Fi) never uses. Left outside the
+ * include guard on purpose so it also runs on the second include.
+ */
+#undef PSA_WANT_ALG_FFDH
+#undef PSA_WANT_DH_RFC7919_2048
+#undef PSA_WANT_DH_RFC7919_3072
+#undef PSA_WANT_DH_RFC7919_4096
+#undef PSA_WANT_DH_RFC7919_6144
+#undef PSA_WANT_DH_RFC7919_8192
+#undef PSA_WANT_KEY_TYPE_DH_PUBLIC_KEY
+#undef PSA_WANT_KEY_TYPE_DH_KEY_PAIR_BASIC
+#undef PSA_WANT_KEY_TYPE_DH_KEY_PAIR_IMPORT
+#undef PSA_WANT_KEY_TYPE_DH_KEY_PAIR_EXPORT
+#undef PSA_WANT_KEY_TYPE_DH_KEY_PAIR_GENERATE
+#undef PSA_WANT_ECC_MONTGOMERY_448
+#undef PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE
+#undef PSA_WANT_ALG_PBKDF2_AES_CMAC_PRF_128
+#undef PSA_WANT_ALG_SHAKE128
+#undef PSA_WANT_ALG_SHAKE256
+/* No persistent PSA keys: drops PSA key storage + NVS ITS backend. */
+#undef MBEDTLS_PSA_CRYPTO_STORAGE_C
+#undef MBEDTLS_PSA_ITS_FILE_C
