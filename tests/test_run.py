@@ -126,6 +126,47 @@ espressif__cbor: 0.6.1~4
 
             checkout_submodule_version(repo_dir, ("master", ""))
 
+    def test_ensure_idf_environment_uses_espressif_github_assets_mirror(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            idf_dir = Path(tmpdir)
+            install_script = idf_dir / "install.sh"
+            install_script.write_text("#!/bin/bash\n", encoding="utf-8")
+            submodules = dict(run.SUBMODULES)
+            submodules["esp-idf"] = idf_dir
+
+            with mock.patch.object(run, "SUBMODULES", submodules), \
+                 mock.patch.dict(run.os.environ, {}, clear=True), \
+                 mock.patch.object(run.subprocess, "run") as subprocess_run:
+                run.ensure_idf_environment()
+
+            subprocess_run.assert_called_once_with(
+                ["bash", str(install_script)],
+                cwd=idf_dir,
+                check=True,
+                env={"IDF_GITHUB_ASSETS": "dl.espressif.com/github_assets"},
+            )
+
+    def test_ensure_idf_environment_preserves_configured_mirror(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            idf_dir = Path(tmpdir)
+            (idf_dir / "install.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+            submodules = dict(run.SUBMODULES)
+            submodules["esp-idf"] = idf_dir
+
+            with mock.patch.object(run, "SUBMODULES", submodules), \
+                 mock.patch.dict(
+                     run.os.environ,
+                     {"IDF_GITHUB_ASSETS": "mirror.example.invalid/github_assets"},
+                     clear=True,
+                 ), \
+                 mock.patch.object(run.subprocess, "run") as subprocess_run:
+                run.ensure_idf_environment()
+
+            self.assertEqual(
+                subprocess_run.call_args.kwargs["env"]["IDF_GITHUB_ASSETS"],
+                "mirror.example.invalid/github_assets",
+            )
+
     def test_build_target_passes_target_to_build_sh(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             builder_dir = Path(tmpdir)

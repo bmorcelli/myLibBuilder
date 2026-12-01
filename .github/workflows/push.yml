@@ -161,9 +161,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build cmake ccache jq git wget curl libssl-dev libncurses-dev flex bison gperf python3-pip python3-serial python3-click python3-cryptography python3-pyparsing python3-pyelftools python3-venv libusb-1.0-0 libusb-1.0-0-dev libftdi1-2
 
-      # Restore-only: the "Warm toolchain cache" workflow is the sole writer, so
-      # the 8 matrix jobs don't race to save ~1-2 GB each. On a miss the build
-      # still works (run.py's install.sh just downloads the toolchain), only slower.
+      # The prepare-sources job writes this cache once before the matrix starts.
+      # Restore-only avoids races between the parallel matrix jobs.
       - name: Restore ESP-IDF toolchain cache
         uses: actions/cache/restore@v5
         with:
@@ -218,8 +217,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Restore or create ESP-IDF toolchain cache
+        id: toolchain-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.espressif
+          key: espressif-toolchain-${{ runner.os }}-${{ hashFiles('versions.txt') }}
+          restore-keys: |
+            espressif-toolchain-${{ runner.os }}-
+
       - name: Prepare pinned source tree
         run: python3 run.py --prepare-only
+
+      - name: Install ESP-IDF toolchain
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: python3 run.py --install-only
 
       - name: Pack prepared sources
         run: tar -czf prepared-sources.tar.gz build

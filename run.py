@@ -325,7 +325,9 @@ def ensure_idf_environment() -> None:
     install_script = idf_dir / "install.sh"
     if not install_script.exists():
         raise FileNotFoundError(f"ESP-IDF install script not found: {install_script}")
-    subprocess.run(["bash", str(install_script)], cwd=idf_dir, check=True)
+    env = os.environ.copy()
+    env.setdefault("IDF_GITHUB_ASSETS", "dl.espressif.com/github_assets")
+    subprocess.run(["bash", str(install_script)], cwd=idf_dir, check=True, env=env)
 
 
 def enable_ccache(env: Dict[str, str]) -> None:
