@@ -138,7 +138,7 @@ jobs:
     needs: [prepare-matrix, prepare-sources]
     runs-on: ubuntu-latest
     strategy:
-      # fail-fast: true
+      fail-fast: false
       matrix: ${{ fromJSON(needs.prepare-matrix.outputs.matrix) }}
     steps:
       - name: Checkout repository
@@ -149,26 +149,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build cmake ccache jq git wget curl libssl-dev libncurses-dev flex bison gperf python3-pip python3-serial python3-click python3-cryptography python3-pyparsing python3-pyelftools python3-venv libusb-1.0-0 libusb-1.0-0-dev libftdi1-2
 
-      # The prepare-sources job writes this cache once before the matrix starts.
-      # Restore-only avoids races between the parallel matrix jobs.
-      - name: Restore ESP-IDF toolchain cache
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.espressif
-          key: espressif-toolchain-${{ runner.os }}-${{ hashFiles('versions.txt') }}
-          restore-keys: |
-            espressif-toolchain-${{ runner.os }}-
+      # # The prepare-sources job writes this cache once before the matrix starts.
+      # # Restore-only avoids races between the parallel matrix jobs.
+      # - name: Restore ESP-IDF toolchain cache
+      #   uses: actions/cache/restore@v5
+      #   with:
+      #     path: ~/.espressif
+      #     key: espressif-toolchain-${{ runner.os }}-${{ hashFiles('versions.txt') }}
+      #     restore-keys: |
+      #       espressif-toolchain-${{ runner.os }}-
 
-      - name: Download prepared sources
-        uses: actions/download-artifact@v7
-        with:
-          name: prepared-sources
-          path: .
+      # - name: Download prepared sources
+      #   uses: actions/download-artifact@v7
+      #   with:
+      #     name: prepared-sources
+      #     path: .
 
-      - name: Extract prepared sources
-        run: |
-          tar -xzf prepared-sources.tar.gz
-          rm -f prepared-sources.tar.gz
+      # - name: Extract prepared sources
+      #   run: |
+      #     tar -xzf prepared-sources.tar.gz
+      #     rm -f prepared-sources.tar.gz
 
       - name: Configure ccache
         if: inputs.use_ccache
@@ -183,7 +183,7 @@ jobs:
         env:
           MYLIBBUILDER_ENABLE_CCACHE: ${{ inputs.use_ccache && '1' || '0' }}
           CCACHE_DIR: ${{ github.workspace }}/.ccache/${{ matrix.target }}
-        run: python3 run.py --build-only -t ${{ matrix.target }}
+        run: python3 run.py -t ${{ matrix.target }}
 
       - name: Show ccache stats
         if: always() && inputs.use_ccache
@@ -197,65 +197,65 @@ jobs:
           name: artifacts-${{ matrix.target }}
           path: build/esp32-arduino-lib-builder/dist
 
-  prepare-sources:
-    name: Prepare sources
-    needs: prepare-matrix
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+  # prepare-sources:
+  #   name: Prepare sources
+  #   needs: prepare-matrix
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v5
 
-      - name: Restore or create ESP-IDF toolchain cache
-        id: toolchain-cache
-        uses: actions/cache@v5
-        with:
-          path: ~/.espressif
-          key: espressif-toolchain-${{ runner.os }}-${{ hashFiles('versions.txt') }}
-          restore-keys: |
-            espressif-toolchain-${{ runner.os }}-
+  #     - name: Restore or create ESP-IDF toolchain cache
+  #       id: toolchain-cache
+  #       uses: actions/cache@v5
+  #       with:
+  #         path: ~/.espressif
+  #         key: espressif-toolchain-${{ runner.os }}-${{ hashFiles('versions.txt') }}
+  #         restore-keys: |
+  #           espressif-toolchain-${{ runner.os }}-
 
-      - name: Prepare pinned source tree
-        run: python3 run.py --prepare-only
+  #     - name: Prepare pinned source tree
+  #       run: python3 run.py --prepare-only
 
-      - name: Install ESP-IDF toolchain
-        if: steps.toolchain-cache.outputs.cache-hit != 'true'
-        run: python3 run.py --install-only
+  #     - name: Install ESP-IDF toolchain
+  #       if: steps.toolchain-cache.outputs.cache-hit != 'true'
+  #       run: python3 run.py --install-only
 
-      - name: Pack prepared sources
-        run: tar -czf prepared-sources.tar.gz build
+  #     - name: Pack prepared sources
+  #       run: tar -czf prepared-sources.tar.gz build
 
-      - name: Upload prepared sources
-        uses: actions/upload-artifact@v7
-        with:
-          name: prepared-sources
-          path: prepared-sources.tar.gz
-          retention-days: 1
+  #     - name: Upload prepared sources
+  #       uses: actions/upload-artifact@v7
+  #       with:
+  #         name: prepared-sources
+  #         path: prepared-sources.tar.gz
+  #         retention-days: 1
 
-  cleanup-prepared-sources:
-    name: Delete prepared sources artifact
-    needs: [prepare-sources, build-libs]
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Delete prepared-sources artifact
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: context.runId,
-            });
+  # cleanup-prepared-sources:
+  #   name: Delete prepared sources artifact
+  #   needs: [prepare-sources, build-libs]
+  #   if: always()
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     actions: write
+  #   steps:
+  #     - name: Delete prepared-sources artifact
+  #       uses: actions/github-script@v8
+  #       with:
+  #         script: |
+  #           const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+  #             owner: context.repo.owner,
+  #             repo: context.repo.repo,
+  #             run_id: context.runId,
+  #           });
 
-            for (const artifact of artifacts.filter((artifact) => artifact.name === 'prepared-sources')) {
-              await github.rest.actions.deleteArtifact({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                artifact_id: artifact.id,
-              });
-            }
+  #           for (const artifact of artifacts.filter((artifact) => artifact.name === 'prepared-sources')) {
+  #             await github.rest.actions.deleteArtifact({
+  #               owner: context.repo.owner,
+  #               repo: context.repo.repo,
+  #               artifact_id: artifact.id,
+  #             });
+  #           }
 
   combine-artifacts:
     name: Combine artifacts
