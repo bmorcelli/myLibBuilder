@@ -223,6 +223,20 @@ espressif__cbor: 0.6.1~4
         self.assertIn("esp32s31", run.TARGETS)
         self.assertEqual(physical_target_for("esp32s31"), "esp32s31")
 
+    def test_openthread_targets_disable_thread_features(self):
+        required_config = {
+            "CONFIG_ENABLE_MATTER_OVER_THREAD=n",
+            "CONFIG_OPENTHREAD_ENABLED=n",
+        }
+        config_dir = run.ROOT / "patches" / "esp32-arduino-lib-builder" / "configs"
+        common_config = (config_dir / "defconfig.common.append").read_text(encoding="utf-8")
+        self.assertTrue(required_config.issubset(common_config.splitlines()))
+
+        for target in ("esp32c5", "esp32c5_mot", "esp32s31", "esp32c6", "esp32h2", "esp32c61"):
+            with self.subTest(target=target):
+                config = (config_dir / f"defconfig.{target}.append").read_text(encoding="utf-8")
+                self.assertTrue(required_config.issubset(config.splitlines()))
+
     def test_postprocess_variant_artifacts_renames_archive_and_internal_target_dir(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root_dir = Path(tmpdir)
