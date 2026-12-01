@@ -17,37 +17,30 @@ on:
           - all
           - selected
       esp32:
-        description: ESP32
         type: boolean
         required: false
         default: true
       esp32s3:
-        description: ESP32-S3
         type: boolean
         required: false
         default: true
       esp32s3_2:
-        description: ESP32-S3 extra IRAM/PSRAM flags
         type: boolean
         required: false
         default: true
       esp32c5:
-        description: ESP32-C5
         type: boolean
         required: false
         default: true
       esp32c6:
-        description: ESP32-C6
         type: boolean
         required: false
         default: true
       esp32p4:
-        description: ESP32-P4
         type: boolean
         required: false
         default: true
       esp32p4_es:
-        description: ESP32-P4-es
         type: boolean
         required: false
         default: true
@@ -57,27 +50,22 @@ on:
       #  required: false
       #  default: false
       esp32c3:
-        description: ESP32-C3
         type: boolean
         required: false
         default: false
       esp32c61:
-        description: ESP32-C61
         type: boolean
         required: false
         default: false
       esp32h2:
-        description: ESP32-H2
         type: boolean
         required: false
         default: false
       esp32s2:
-        description: ESP32-S2
         type: boolean
         required: false
         default: false
       esp32s31:
-        description: ESP32-S31
         type: boolean
         required: false
         default: false
