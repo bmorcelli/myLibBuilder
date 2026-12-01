@@ -76,6 +76,11 @@ on:
         type: boolean
         required: false
         default: false
+      esp32s31:
+        description: ESP32-S31
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   prepare-matrix:
@@ -89,11 +94,12 @@ jobs:
         env:
           BUILD_MODE: ${{ inputs.build_mode }}
           #AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32c2,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5,esp32c61
-          AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32s3_2,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5,esp32c61
+          AVAILABLE_TARGETS: esp32,esp32s2,esp32s3,esp32s3_2,esp32c3,esp32c6,esp32h2,esp32p4,esp32p4_es,esp32c5,esp32c61, esp32s31
           TARGET_ESP32: ${{ inputs.esp32 }}
           TARGET_ESP32S2: ${{ inputs.esp32s2 }}
           TARGET_ESP32S3: ${{ inputs.esp32s3 }}
           TARGET_ESP32S3_2: ${{ inputs.esp32s3_2 }}
+          TARGET_ESP32S31: ${{ inputs.esp32s31 }}
           # TARGET_ESP32C2: ${{ inputs.esp32c2 }}
           TARGET_ESP32C3: ${{ inputs.esp32c3 }}
           TARGET_ESP32C6: ${{ inputs.esp32c6 }}
@@ -123,6 +129,7 @@ jobs:
               "esp32p4_es": os.environ["TARGET_ESP32P4_ES"],
               "esp32c5": os.environ["TARGET_ESP32C5"],
               "esp32c61": os.environ["TARGET_ESP32C61"],
+              "esp32s31": os.environ["TARGET_ESP32S31"],
           }
 
           if mode == "all":
